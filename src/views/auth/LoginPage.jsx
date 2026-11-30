@@ -41,9 +41,7 @@ const LoginPage = () => {
   const from = location.state?.from;
 
   const title =
-    from === "enrollee"
-      ? "Track and manage your complaints"
-      : "NHIA Staff Portal";
+    from === "enrollee" ? "Track and manage your complaints" : "Admin Portal";
 
   const subtitle =
     from === "enrollee"
@@ -51,7 +49,7 @@ const LoginPage = () => {
       : "For NHIA officers, HMO representatives, and healthcare providers managing complaints.";
 
   const cardTitle =
-    from === "enrollee" ? "Enrollee Login" : "Staff & Partner Login";
+    from === "enrollee" ? "Enrollee Login" : "Admin & Partner Login";
   const cardSubtitle =
     from === "enrollee"
       ? "Enter your credentials to access your portal."
@@ -119,7 +117,16 @@ const LoginPage = () => {
 
         Auth.setToken(accessToken);
 
-        navigate(`/${role.toLowerCase()}/dashboard`);
+        if (
+          location.state?.from &&
+          (location.state?.from !== "staff" ||
+            location.state?.from !== "enrollee")
+        ) {
+          navigate(`/create-complaint?val=${location.state.from}`);
+        } else {
+          navigate(`/${role.toLowerCase()}/dashboard`);
+        }
+        // navigate(`/${role.toLowerCase()}/dashboard`);
       } else if (response && response.detail) {
         console.log("Login Response Status:", response.detail);
         handleError(response); // Provide a title for the error toast
@@ -128,13 +135,14 @@ const LoginPage = () => {
         handleError(errorMessage); // Provide a title for the error toast
       }
     } catch (err) {
-      if (
-        err.response &&
-        err.response.data &&
-        (err.response.data.message || err.response.data.detail)
-      ) {
-        handleError({}, err.response.data.message || err.response.data.detail);
-      }
+      const data = err?.response?.data;
+      handleError(
+        {},
+        data?.message ||
+          data?.detail ||
+          err?.message ||
+          "Unable to log in. Please try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -162,7 +170,7 @@ const LoginPage = () => {
       >
         <FormCardHeader title={cardTitle} subtitle={cardSubtitle} />
         <Box sx={{ textAlign: "center" }}>
-          <Box component="form" sx={{ mt: 3 }}>
+          <Box component="form" onSubmit={handleLogin} sx={{ mt: 3 }}>
             {/* Email Field */}
             <Box
               flex={1}
@@ -295,6 +303,7 @@ const LoginPage = () => {
                 px: "8px",
                 textTransform: "capitalize",
               }}
+              type="submit"
               disabled={!email || !password}
               loading={isSubmitting}
               onClick={handleLogin}
