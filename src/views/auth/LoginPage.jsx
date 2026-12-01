@@ -26,6 +26,11 @@ import { useAuth } from "../../components/auth/AuthContext";
 import TwoColumnLayout from "../enrolees/ComplaintForm/TwoColumnLayout";
 import FormCardHeader from "../enrolees/ComplaintForm/FormCardHeader";
 
+// API roles that use another role's portal.
+const PORTAL_ROLE = { FedAdmin: "Admin" };
+// `from` values that mean "log in to the dashboard", not "resume a complaint".
+const DASHBOARD_LOGINS = ["staff", "enrollee"];
+
 const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -88,7 +93,9 @@ const LoginPage = () => {
         // Decode the access token
         const decodedToken = jwtDecode(accessToken);
 
-        const role = decodedToken.role;
+        // FedAdmin shares the central admin portal (routes, sidebar, notifications
+        // are keyed on "Admin"); the API still authorises by the token's real role.
+        const role = PORTAL_ROLE[decodedToken.role] ?? decodedToken.role;
         const username = decodedToken.name || "";
         const userId = decodedToken.user_id;
         localStorage.setItem("userRole", role);
@@ -117,12 +124,11 @@ const LoginPage = () => {
 
         Auth.setToken(accessToken);
 
-        if (
-          location.state?.from &&
-          (location.state?.from !== "staff" ||
-            location.state?.from !== "enrollee")
-        ) {
-          navigate(`/create-complaint?val=${location.state.from}`);
+        // Only the complaint form (Enrollee/HMO/Provider) sends users back to
+        // finish a complaint; the home page's "staff" / "enrollee" logins go to
+        // the dashboard.
+        if (from && !DASHBOARD_LOGINS.includes(from)) {
+          navigate(`/create-complaint?val=${from}`);
         } else {
           navigate(`/${role.toLowerCase()}/dashboard`);
         }
