@@ -306,9 +306,11 @@ const SecondForm = ({
             </Typography>
             <ReactSelect
               styles={selectStyles}
-              value={nhiaProgram.find(
-                (el) => el.id === complaintInfo.programme,
-              )}
+              value={
+                nhiaProgram.find(
+                  (el) => el.value === complaintInfo.programme,
+                ) || null
+              }
               onChange={handleProgramChange}
               options={nhiaProgram}
               placeholder="Select option"
