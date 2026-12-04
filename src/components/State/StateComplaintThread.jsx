@@ -30,7 +30,6 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PropTypes from "prop-types";
 import FormCardHeader from "../../views/enrolees/ComplaintForm/FormCardHeader";
 import { StatusChip } from "../../shared/StatusChips";
-import ComplaintCaseManagement from "../../shared/ComplaintCaseManagement";
 import { STATUS_DESCRIPTIONS } from "../../utils/complaintStatus";
 
 const feedbackRequired = (status) => ["resolved", "escalated"].includes(status);
@@ -515,8 +514,6 @@ if (!newStatus) return;
                   </Box>
                 )}
             </Card>
-
-            <ComplaintCaseManagement complaint={complaint} onChanged={refetch} />
 
             {/*Complaint responses*/}
             <Card
