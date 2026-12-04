@@ -108,7 +108,13 @@ const useReportError = () => {
  * redirection to another state, the separate Close Complaint action, the
  * closure record and the activity log.
  */
-const ComplaintCaseManagement = ({ complaint, onChanged, canRedirect = true }) => {
+const ComplaintCaseManagement = ({
+  complaint,
+  onChanged,
+  canRedirect = true,
+  showActivity = true,
+  onRedirected,
+}) => {
   const handleSuccess = useHandleSuccess();
   const reportError = useReportError();
   const isOpen = OPEN_STATUSES.includes(complaint?.status);
@@ -121,7 +127,7 @@ const ComplaintCaseManagement = ({ complaint, onChanged, canRedirect = true }) =
   const { data: activity = [], refetch: refetchActivity } = useQuery({
     queryKey: ["complaint-activity", complaint?.id],
     queryFn: () => getComplaintActivity(complaint.id),
-    enabled: Boolean(complaint?.id),
+    enabled: Boolean(complaint?.id && showActivity),
   });
 
   const refreshAll = () => {
@@ -196,7 +202,9 @@ const ComplaintCaseManagement = ({ complaint, onChanged, canRedirect = true }) =
       setToState("");
       setToOfficer("");
       setRedirectReason("");
-      refreshAll();
+      // A state officer loses access once it leaves their state.
+      if (onRedirected) onRedirected();
+      else refreshAll();
     } catch (error) {
       reportError(error, "Could not redirect the complaint.");
     } finally {
@@ -370,6 +378,8 @@ const ComplaintCaseManagement = ({ complaint, onChanged, canRedirect = true }) =
         ))
       )}
 
+      {showActivity && (
+        <>
       <Divider sx={{ my: 2 }} />
 
       <Typography sx={{ fontSize: "16px", fontWeight: 600, mb: 1 }}>Activity log</Typography>
@@ -391,6 +401,8 @@ const ComplaintCaseManagement = ({ complaint, onChanged, canRedirect = true }) =
             </Box>
           ))}
         </Box>
+      )}
+        </>
       )}
 
       <Modal open={redirectOpen} onClose={() => setRedirectOpen(false)}>
@@ -423,7 +435,11 @@ const ComplaintCaseManagement = ({ complaint, onChanged, canRedirect = true }) =
               value={toOfficer}
               onChange={(e) => setToOfficer(e.target.value)}
               disabled={!toState}
-              helperText="Leave empty to give it to the officer with the lightest workload."
+              helperText={
+                toState && !loadingOfficers && officers.length === 0
+                  ? "It will go to the receiving state's officer with the lightest workload."
+                  : "Leave empty to give it to the officer with the lightest workload."
+              }
             >
               <MenuItem value="">Lightest workload</MenuItem>
               {officers.map((o) => (
@@ -506,6 +522,8 @@ ComplaintCaseManagement.propTypes = {
   complaint: PropTypes.object,
   onChanged: PropTypes.func,
   canRedirect: PropTypes.bool,
+  showActivity: PropTypes.bool,
+  onRedirected: PropTypes.func,
 };
 
 export default ComplaintCaseManagement;
