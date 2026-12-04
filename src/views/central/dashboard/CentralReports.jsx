@@ -18,13 +18,12 @@ import { useHandleError } from "../../../hooks/useToastHandler";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import {
-  getAllHmo,
-  getAllProviders,
   getStates,
 } from "../../../services/settings";
 import Logo from "../../../assets/nhia-logo.png";
 import { useAuth } from "../../../components/auth/AuthContext";
 import WithAuthorization from "../../../components/auth/withAuthorization";
+import StakeholderSelect from "../../../shared/StakeholderSelect";
 
 // const styles = {
 //   borderRadius: "8px",
@@ -93,35 +92,13 @@ const CentralReportsPage = () => {
     queryFn: () => getStates(),
   });
 
-  const hmosQueryKey = useMemo(() => ["hmos"], []);
-  const { data: hmosData } = useQuery({
-    queryKey: hmosQueryKey,
-    queryFn: () => getAllHmo({ page: 1, pageSize: 100 }),
-  });
-
-  const hmos = useMemo(
-    () =>
-      hmosData?.results?.map((hmo) => ({
-        value: hmo.id,
-        label: hmo.name,
-      })) || [],
-    [hmosData],
-  );
-
-  const providersQueryKey = useMemo(() => ["providers"], []);
-  const { data: providersData } = useQuery({
-    queryKey: providersQueryKey,
-    queryFn: () => getAllProviders({ page: 1, pageSize: 100 }),
-  });
-
-  const providers = useMemo(
-    () =>
-      providersData?.results?.map((provider) => ({
-        value: provider.id,
-        label: provider.name,
-      })) || [],
-    [providersData],
-  );
+  // HMO / facility filter: a typeahead against the API, since the registers
+  // are far larger than any list we could preload.
+  const [selectedOrg, setSelectedOrg] = useState(null);
+  const handleOrgChange = (option) => {
+    setSelectedOrg(option);
+    handleFilterChange({ target: { name: "name", value: option?.value || "" } });
+  };
 
   const handleGenerateReport = async () => {
     const {
@@ -313,14 +290,12 @@ const CentralReportsPage = () => {
 
     if (filters.complaint_against && filters.name) {
       if (filters.complaint_against === "HMO") {
-        const hmoName = hmos.find((h) => h.value === filters.name)?.label;
+        const hmoName = selectedOrg?.label;
         if (hmoName) {
           activeFilters.push(`HMO: ${hmoName}`);
         }
       } else if (filters.complaint_against === "Provider") {
-        const providerName = providers.find(
-          (p) => p.value === filters.name,
-        )?.label;
+        const providerName = selectedOrg?.label;
         if (providerName) {
           activeFilters.push(`Provider: ${providerName}`);
         }
@@ -863,30 +838,12 @@ const CentralReportsPage = () => {
                     </span>
                   </Typography>
                   <Box>
-                    <select
-                      id="name"
-                      value={filters.name}
-                      name="name"
-                      onChange={handleFilterChange}
-                      style={{
-                        width: "100%",
-                        height: "51px",
-                        borderRadius: "8px",
-                        backgroundColor: "#F5F5F5",
-                        padding: "0 16px",
-                        border: "1px solid #DADADA",
-                        color: "#475467",
-                        fontSize: "16px",
-                      }}
-                    >
-                      {/* <option value="">Select Report Type</option> */}
-                      <option value="status">All</option>
-                      {hmos.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
+                    <StakeholderSelect
+                      kind="HMO"
+                      value={filters.name ? selectedOrg : null}
+                      onChange={handleOrgChange}
+                      placeholder="All (type to search)"
+                    />
                   </Box>
                 </Box>
               ) : filters.complaint_against === "Provider" ? (
@@ -912,30 +869,12 @@ const CentralReportsPage = () => {
                     </span>
                   </Typography>
                   <Box>
-                    <select
-                      id="name"
-                      value={filters.name}
-                      name="name"
-                      onChange={handleFilterChange}
-                      style={{
-                        width: "100%",
-                        height: "51px",
-                        borderRadius: "8px",
-                        backgroundColor: "#F5F5F5",
-                        padding: "0 16px",
-                        border: "1px solid #DADADA",
-                        color: "#475467",
-                        fontSize: "16px",
-                      }}
-                    >
-                      {/* <option value="">Select Report Type</option> */}
-                      <option value="status">All</option>
-                      {providers.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
+                    <StakeholderSelect
+                      kind="Provider"
+                      value={filters.name ? selectedOrg : null}
+                      onChange={handleOrgChange}
+                      placeholder="All (type to search)"
+                    />
                   </Box>
                 </Box>
               ) : filters.complaint_against === "Enrollee" ? (

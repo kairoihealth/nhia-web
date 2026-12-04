@@ -456,3 +456,54 @@ export const getComplaintIssueOptions = async ({
     throw error;
   }
 };
+
+// --- Case management: activity log, progress notes, redirection, closure ---
+
+const call = async (label, fn) => {
+  try {
+    const response = await fn();
+    return response.data;
+  } catch (error) {
+    console.error(label, error);
+    throw error;
+  }
+};
+
+export const getComplaintActivity = (id) =>
+  call("Failed to fetch complaint activity:", () =>
+    Api.get(e.GET_COMPLAINT_ACTIVITY(id)),
+  );
+
+export const getComplaintNotes = (id) =>
+  call("Failed to fetch progress notes:", () => Api.get(e.COMPLAINT_NOTES(id)));
+
+export const addComplaintNote = ({ id, payload }) =>
+  call("Failed to add progress note:", () =>
+    Api.post(e.COMPLAINT_NOTES(id), payload),
+  );
+
+export const redirectComplaint = ({ id, payload }) =>
+  call("Failed to redirect complaint:", () =>
+    Api.post(e.REDIRECT_COMPLAINT(id), payload),
+  );
+
+export const closeComplaint = ({ id, payload }) =>
+  call("Failed to close complaint:", () =>
+    Api.post(e.CLOSE_COMPLAINT(id), payload),
+  );
+
+export const getComplaintStatusOptions = () =>
+  call("Failed to fetch status options:", () =>
+    Api.get(e.GET_COMPLAINT_STATUS_OPTIONS),
+  );
+
+export const getTatSummary = (params) =>
+  call("Failed to fetch turnaround-time summary:", () =>
+    Api.get(e.GET_TAT_SUMMARY, { params }),
+  );
+
+// Public: the signed link from the acknowledgement email; no sign-in needed.
+export const trackComplaintByToken = (token) =>
+  call("Failed to load complaint status:", () =>
+    Api.get(e.TRACK_COMPLAINT(token)),
+  );

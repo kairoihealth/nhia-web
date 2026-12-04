@@ -23,6 +23,8 @@ import {
 import TwoColumnLayout from "./TwoColumnLayout";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import FormCardHeader from "./FormCardHeader";
+import PaDetailsFields from "../../../shared/PaDetailsFields";
+import { validatePaDetails } from "../../../utils/paDetails";
 
 const SecondForm = ({
   complaintInfo,
@@ -139,6 +141,7 @@ const SecondForm = ({
         complaint_type: "",
         complaint_category: "",
         priority: "Medium",
+        requires_pa_details: false,
       }));
       return;
     }
@@ -151,8 +154,13 @@ const SecondForm = ({
       complaint_type: issue?.complaint_type || "",
       complaint_category: issue?.complaint_category || "",
       priority: issue?.priority || "medium",
+      // Turnaround-time complaints also capture the PA code dates.
+      requires_pa_details: Boolean(issue?.requires_pa_details),
     }));
   };
+
+  const handlePaChange = (name, value) =>
+    setComplaintInfo((prev) => ({ ...prev, [name]: value }));
 
   const handleProgramChange = (selectedOption) => {
     setComplaintInfo({ ...complaintInfo, programme: selectedOption.value });
@@ -181,6 +189,8 @@ const SecondForm = ({
       !complaintInfo.otherDescription?.trim()
     )
       newErrors.otherDescription = "Description is required.";
+    if (complaintInfo.requires_pa_details)
+      Object.assign(newErrors, validatePaDetails(complaintInfo));
     // if (!complaintInfo.files || complaintInfo.files?.length === 0)
     //   newErrors.files = "Please provide attachments to support your claim.";
 
@@ -369,6 +379,13 @@ const SecondForm = ({
                 </Typography>
               )}
             </Box>
+            {complaintInfo.requires_pa_details && (
+              <PaDetailsFields
+                values={complaintInfo}
+                onChange={handlePaChange}
+                errors={errors}
+              />
+            )}
             {complaintInfo.description &&
               complaintInfo.description !== OTHERS_ISSUE && (
                 <Box
@@ -727,6 +744,10 @@ SecondForm.propTypes = {
     timePeriod: PropTypes.string,
     complaint_category: PropTypes.string,
     description: PropTypes.string,
+    requires_pa_details: PropTypes.bool,
+    pa_code: PropTypes.string,
+    pa_code_issued_at: PropTypes.string,
+    service_provided_at: PropTypes.string,
     otherDescription: PropTypes.string,
     additional_information: PropTypes.string,
     priority: PropTypes.string,
