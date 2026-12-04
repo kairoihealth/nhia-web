@@ -440,6 +440,28 @@ const FormPreview = ({
                     complaintInfo?.description}
                 </Typography>
               </Box>
+              {complaintInfo.requires_pa_details && (
+                <Box sx={{ mt: 2, fontSize: "14px", color: "#1B1C1E" }}>
+                  <Typography sx={{ fontSize: "16px", fontWeight: 500, mb: 1 }}>
+                    Turnaround time details
+                  </Typography>
+                  {complaintInfo.pa_code && (
+                    <Typography>PA code: {complaintInfo.pa_code}</Typography>
+                  )}
+                  <Typography>
+                    PA code issued:{" "}
+                    {complaintInfo.pa_code_issued_at
+                      ? new Date(complaintInfo.pa_code_issued_at).toLocaleString()
+                      : "-"}
+                  </Typography>
+                  <Typography>
+                    Service provided:{" "}
+                    {complaintInfo.service_provided_at
+                      ? new Date(complaintInfo.service_provided_at).toLocaleString()
+                      : "Not yet"}
+                  </Typography>
+                </Box>
+              )}
               {complaintInfo.additional_information && (
                 <Box
                   sx={{
@@ -674,6 +696,10 @@ FormPreview.propTypes = {
     complaint_type: PropTypes.string,
     complaint_category: PropTypes.string,
     description: PropTypes.string,
+    requires_pa_details: PropTypes.bool,
+    pa_code: PropTypes.string,
+    pa_code_issued_at: PropTypes.string,
+    service_provided_at: PropTypes.string,
     otherDescription: PropTypes.string,
     additional_information: PropTypes.string,
   }),
