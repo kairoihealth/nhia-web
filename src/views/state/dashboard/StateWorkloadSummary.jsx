@@ -22,13 +22,19 @@ const StateWorkloadSummary = () => {
   });
 
   const columns = [
-    { label: "Officer Name", field: "officer_name" },
+    { label: "Officer Name", field: "name" },
     { label: "Officer Code", field: "officer_code" },
-    { label: "Pending", field: "pending_complaints" },
-    { label: "Active", field: "active_complaints" },
-    { label: "Closed", field: "closed_complaints" },
-    { label: "Total", field: "total_complaints" },
+    { label: "Active Cases", field: "active_case_count" },
+    { label: "Overdue", field: "overdue_case_count" },
+    { label: "Lifetime Assigned", field: "assigned_count" },
   ];
+
+  // The API returns { admins: [...] }, one entry per officer in the state.
+  const rows = (workload?.admins || []).map((admin) => ({
+    ...admin,
+    name: `${admin.firstname || ""} ${admin.lastname || ""}`.trim() || admin.email,
+    officer_code: admin.officer_code || "-",
+  }));
 
   if (isLoading) {
     return (
@@ -88,7 +94,7 @@ const StateWorkloadSummary = () => {
         <Box sx={{ width: "100%", overflowX: "auto" }}>
           <ReusableTable
             columns={columns}
-            rows={workload || []}
+            rows={rows}
             showActions={false}
             showStatus={false}
             pagination={true}

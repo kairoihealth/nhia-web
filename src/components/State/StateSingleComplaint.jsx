@@ -25,6 +25,7 @@ import { useHandleError, useHandleSuccess } from "../../hooks/useToastHandler";
 import { getUsers } from "../../services/central";
 import { PriorityChip, StatusChip } from "../../shared/StatusChips";
 import ActivityTimeline from "../../shared/ActivityTimeline";
+import ComplaintCaseManagement from "../../shared/ComplaintCaseManagement";
 
 export const DetailItem = ({ label, value, direction = "column" }) => (
   <Box
@@ -150,13 +151,13 @@ const StateSingleComplaintPage = () => {
     queryFn: () => getSingleComplaint(id),
   });
 
-  const { data: statusHistory } = useQuery({
+  const { data: statusHistory, refetch: refetchStatusHistory } = useQuery({
     queryKey: ["complaintStatusHistory", id],
     queryFn: () => getComplaintStatusHistory(id),
     enabled: !!id,
   });
 
-  const { data: assignmentHistory } = useQuery({
+  const { data: assignmentHistory, refetch: refetchAssignmentHistory } = useQuery({
     queryKey: ["complaintAssignmentHistory", id],
     queryFn: () => getComplaintAssignmentHistory(id),
     enabled: !!id,
@@ -473,6 +474,17 @@ const StateSingleComplaintPage = () => {
               complaint={complaint}
             />
           </Card>
+
+          <ComplaintCaseManagement
+            complaint={complaint}
+            onChanged={() => {
+              refetch();
+              refetchStatusHistory?.();
+              refetchAssignmentHistory?.();
+            }}
+            showActivity={false}
+            onRedirected={() => navigate("/stateadmin/complaints")}
+          />
         </Box>
 
         {/* Right Column */}
@@ -567,7 +579,7 @@ const StateSingleComplaintPage = () => {
               <MenuItem value="low">Low</MenuItem>
               <MenuItem value="medium">Medium</MenuItem>
               <MenuItem value="high">High</MenuItem>
-              <MenuItem value="top">Top</MenuItem>
+              <MenuItem value="urgent">Urgent</MenuItem>
             </TextField>
             <Button
               fullWidth
