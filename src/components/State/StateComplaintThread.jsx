@@ -30,6 +30,10 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PropTypes from "prop-types";
 import FormCardHeader from "../../views/enrolees/ComplaintForm/FormCardHeader";
 import { StatusChip } from "../../shared/StatusChips";
+import ComplaintCaseManagement from "../../shared/ComplaintCaseManagement";
+import { STATUS_DESCRIPTIONS } from "../../utils/complaintStatus";
+
+const feedbackRequired = (status) => ["resolved", "escalated"].includes(status);
 
 const roleColors = {
   hmo: { backgroundColor: "#E3F2FD", color: "#0D47A1" },
@@ -107,10 +111,11 @@ const StateComplaintThreadPage = () => {
     setIsUpdating(true);
     try {
       const payload = { status };
-      if (status === "resolved") {
-        payload.resolution_notes = feedbackText || status;
-      } else {
-        payload.feedback = feedbackText || status;
+      const text = (feedbackText || "").trim();
+      if (status === "resolved" && text) {
+        payload.resolution_notes = text;
+      } else if (text) {
+        payload.feedback = text;
       }
       let res = await updateComplaintStatus({ id, payload });
 
@@ -266,15 +271,11 @@ const StateComplaintThreadPage = () => {
                             value={complaint?.status || ""}
                             onChange={(e) => {
                               const newStatus = e.target.value;
-                              if (
-                                newStatus === "resolved" ||
-                                newStatus === "escalated"
-                              ) {
-                                setSelectedStatus(newStatus);
-                                setFeedbackModalOpen(true);
-                              } else {
-                                handleUpdateStatus(newStatus);
-                              }
+if (!newStatus) return;
+                              // Every status change can carry feedback; it is
+                              // required for Resolved and Escalated.
+                              setSelectedStatus(newStatus);
+                              setFeedbackModalOpen(true);
                             }}
                           >
                             <option value="">Change status</option>
@@ -479,10 +480,7 @@ const StateComplaintThreadPage = () => {
                 </Box>
               </Box>
 
-              {(complaint?.status === "resolved" ||
-                complaint?.status === "closed" ||
-                complaint?.status === "escalated") &&
-                (complaint.resolution_notes || complaint.feedback) && (
+              {(complaint.resolution_notes || complaint.feedback) && (
                   <Box sx={{ width: "100%", mt: 3 }}>
                     <Typography
                       sx={{
@@ -493,9 +491,10 @@ const StateComplaintThreadPage = () => {
                         mb: "10px",
                       }}
                     >
-                      {complaint?.status === "resolved"
+                      {["resolved", "closed"].includes(complaint?.status) &&
+                      complaint.resolution_notes
                         ? "Resolution Note"
-                        : "Feedback"}
+                        : "Latest Feedback"}
                     </Typography>
                     <Box
                       sx={{
@@ -516,6 +515,8 @@ const StateComplaintThreadPage = () => {
                   </Box>
                 )}
             </Card>
+
+            <ComplaintCaseManagement complaint={complaint} onChanged={refetch} />
 
             {/*Complaint responses*/}
             <Card
@@ -877,8 +878,12 @@ const StateComplaintThreadPage = () => {
             }}
           >
             <FormCardHeader
-              title="Provide Feedback for Status Change"
-              subtitle={`Please provide a reason for changing the status to "${selectedStatus}".`}
+              title="Feedback for Status Change"
+              subtitle={`${STATUS_DESCRIPTIONS[selectedStatus] || ""} ${
+                feedbackRequired(selectedStatus)
+                  ? "Please explain this change."
+                  : "Optional: note what has been done or what is outstanding."
+              }`}
             />
             <TextField
               fullWidth
@@ -896,7 +901,10 @@ const StateComplaintThreadPage = () => {
               <Button
                 variant="contained"
                 onClick={() => handleUpdateStatus(selectedStatus, feedback)}
-                disabled={isUpdating || !feedback}
+                disabled={
+                  isUpdating ||
+                  (feedbackRequired(selectedStatus) && !feedback.trim())
+                }
                 sx={{
                   ml: 2,
                   backgroundColor: "#1B5E20",

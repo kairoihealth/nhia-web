@@ -164,14 +164,6 @@ const StateComplaintsPage = () => {
     { label: "Complaint type", field: "type", align: "center" },
   ];
 
-  const isOverdue = (createdAt, status) => {
-    if (status !== "pending") return false;
-    const complaintDate = new Date(createdAt);
-    const now = new Date();
-    const diffInHours =
-      (now.getTime() - complaintDate.getTime()) / (1000 * 60 * 60);
-    return diffInHours > 360;
-  };
 
   const transformedRows = [...(complaints?.results || [])]
     .sort((a, b) => {
@@ -190,7 +182,8 @@ const StateComplaintsPage = () => {
       type: complaint.complaint_type,
       id: complaint.id,
       status: complaint.status,
-      isOverdue: isOverdue(complaint.created_at, complaint.status),
+      // Same rule as the API and dashboards: 14+ days in the same open status.
+      isOverdue: Boolean(complaint.is_overdue),
     }));
 
   const handleViewComplaint = (row) => {

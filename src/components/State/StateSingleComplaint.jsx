@@ -72,7 +72,7 @@ export const StatusInfoCard = ({
     const targetDate = new Date(date);
     const diffTime = targetDate - today;
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    if (diffDays < 0) return "Overdue";
+    if (diffDays < 0) return "Past target date";
     return `${diffDays} day${diffDays !== 1 ? "s" : ""} left`;
   };
 

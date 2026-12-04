@@ -8,6 +8,7 @@ import {
   MenuItem,
 } from "@mui/material";
 import ReusableTable from "../../../shared/Table";
+import TatSummaryCard from "../../../shared/TatSummaryCard";
 import { useQuery } from "@tanstack/react-query";
 import { getWorkloadSummary } from "../../../services/general";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -164,6 +165,7 @@ const CentralWorkloadSummary = () => {
           />
         </Box>
       </Card>
+      <TatSummaryCard stateId={stateId} />
     </Box>
   );
 };

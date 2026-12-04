@@ -1,5 +1,6 @@
 import { Box, Typography, Card, CircularProgress, Button } from "@mui/material";
 import ReusableTable from "../../../shared/Table";
+import TatSummaryCard from "../../../shared/TatSummaryCard";
 import { useQuery } from "@tanstack/react-query";
 import { getWorkloadSummary } from "../../../services/general";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -100,6 +101,7 @@ const StateWorkloadSummary = () => {
           />
         </Box>
       </Card>
+      <TatSummaryCard />
     </Box>
   );
 };

@@ -20,6 +20,7 @@ import Enrollee from "./views/auth/Enrollee";
 import HmoRegisterPage from "./views/hmo/auth/HmoRegisterPage";
 import ReviewForm from "./views/enrolees/ComplaintReview/ReviewForm";
 import SubmissionStatus from "./views/enrolees/ComplaintSubmission/SubmissionStatus";
+import TrackComplaintPage from "./views/enrolees/ComplaintTracking/TrackComplaintPage";
 import { AuthProvider } from "./components/auth/AuthContext";
 import ResetPassword from "./components/ResetPassword";
 import Home from "./views/auth/Home";
@@ -53,6 +54,7 @@ function App() {
       <Route path="/enrollee-form-preview" element={<FormPreview />} />*/}
         <Route path="/verify-user" element={<AccountSetup />} />
         <Route path="/complaint-review" element={<ReviewForm />} />
+        <Route path="/track/:token" element={<TrackComplaintPage />} />
         <Route path="/enrollee-complaint-review" element={<ReviewForm />} />
         <Route
           path="/enrollee-submission-status"

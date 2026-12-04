@@ -216,6 +216,21 @@ export const nhiaProgram = [
     label: "HMO Private Plan",
   },
   {
+    id: 11,
+    value: "CEMOC",
+    label: "CEMOC (Comprehensive Emergency Obstetric Care)",
+  },
+  {
+    id: 12,
+    value: "Fistula Programme",
+    label: "Fistula Programme",
+  },
+  {
+    id: 13,
+    value: "HIV/TB Programme",
+    label: "HIV/TB Programme",
+  },
+  {
     id: 10,
     value: "Others - Equity Programs, etc.",
     label: "Others - Equity Programs, etc.",

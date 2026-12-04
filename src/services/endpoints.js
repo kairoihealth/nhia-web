@@ -66,6 +66,13 @@ export const ENDPOINTS = {
   GET_COMPLAINT_STATUS_HISTORY: (id) => `/complaints/${id}/status-history/`,
   GET_COMPLAINT_ASSIGNMENT_HISTORY: (id) =>
     `/complaints/${id}/assignment-history/`,
+  GET_COMPLAINT_ACTIVITY: (id) => `/complaints/${id}/activity/`,
+  COMPLAINT_NOTES: (id) => `/complaints/${id}/notes/`,
+  REDIRECT_COMPLAINT: (id) => `/complaints/${id}/redirect/`,
+  CLOSE_COMPLAINT: (id) => `/complaints/${id}/close/`,
+  GET_COMPLAINT_STATUS_OPTIONS: "/complaints/status-options/",
+  GET_TAT_SUMMARY: "/complaints/tat-summary/",
+  TRACK_COMPLAINT: (token) => `/complaints/track/${encodeURIComponent(token)}/`,
 
   //INVITATIONS
   SEND_INVITATION: "/invitations/",

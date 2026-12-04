@@ -37,6 +37,8 @@ import {
 } from "../../../hooks/useComplaintIssues";
 import { getSingleUser } from "../../../services/central";
 import { getStates } from "../../../services/settings";
+import PaDetailsFields from "../../../shared/PaDetailsFields";
+import { toPaPayload, validatePaDetails } from "../../../utils/paDetails";
 
 const multiLineStyles = {
   "& .MuiOutlinedInput-root": {
@@ -84,8 +86,9 @@ const CreateComplaint = () => {
   });
   const [attachments, setAttachments] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [paErrors, setPaErrors] = useState({});
 
-  const { data, isLoading } = useQuery({
+  const { data } = useQuery({
     queryKey: ["states"],
     queryFn: () => getStates(),
   });
@@ -134,6 +137,7 @@ const CreateComplaint = () => {
       newState.complaint_category = issue?.complaint_category || "";
       newState.priority = issue?.priority || "medium";
     }
+    newState.requires_pa_details = Boolean(findIssue(value)?.requires_pa_details);
     setFormState(newState);
   };
 
@@ -200,6 +204,13 @@ const CreateComplaint = () => {
     ) {
       return handleError("Please fill all required fields.");
     }
+    if (formState.requires_pa_details) {
+      const paErrors = validatePaDetails(formState);
+      setPaErrors(paErrors);
+      if (Object.keys(paErrors).length) {
+        return handleError(Object.values(paErrors)[0]);
+      }
+    }
 
     setIsSubmitting(true);
     try {
@@ -222,8 +233,15 @@ const CreateComplaint = () => {
         complaint_issue: formState.description,
         priority: formState.priority?.toLowerCase() || "medium",
         evidences: docs,
+        ...toPaPayload(formState, formState.requires_pa_details),
       };
       delete payload.image; // remove image from payload if it exists
+      delete payload.requires_pa_details;
+      if (!formState.requires_pa_details) {
+        delete payload.pa_code;
+        delete payload.pa_code_issued_at;
+        delete payload.service_provided_at;
+      }
       const res = await addComplaint(payload);
 
       handleSuccess(res.message || "Complaint submitted successfully!");
@@ -407,6 +425,15 @@ const CreateComplaint = () => {
               </MenuItem>
             ))}
           </TextField>
+          {formState.requires_pa_details && (
+            <PaDetailsFields
+              values={formState}
+              onChange={(name, value) =>
+                setFormState((prev) => ({ ...prev, [name]: value }))
+              }
+              errors={paErrors}
+            />
+          )}
           <Box
             sx={{
               display: "grid",

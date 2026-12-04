@@ -11,6 +11,7 @@ import { addComplaint } from "../../services/general";
 import { convertToBase64 } from "../../utils/convertTobase64";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect } from "react";
+import { toPaPayload } from "../../utils/paDetails";
 
 const steps = [
   "Complainant Type",
@@ -105,6 +106,7 @@ const Enrollee = () => {
         complainant_organization_id:
           firstInfo.complainant_organization_id || "",
         evidences,
+        ...toPaPayload(complaintInfo, complaintInfo.requires_pa_details),
       };
 
       const res = await addComplaint(data, true);
