@@ -37,6 +37,7 @@ import { FaCircleUser } from "react-icons/fa6";
 import { useMemo } from "react";
 import { useEffect } from "react";
 import { getUsers } from "../../../services/central";
+import OfficeSelect from "../../../shared/OfficeSelect";
 
 const textFieldStyles = {
   "& .MuiOutlinedInput-root": {
@@ -250,6 +251,7 @@ const AddAdminForm = () => {
     email: "",
     designation: "",
     admin_status: "",
+    office: "",
   });
 
   const [errors, setErrors] = useState({});
@@ -283,6 +285,7 @@ const AddAdminForm = () => {
         admin_status: formData.admin_status.value,
         role: userRole,
         state: stateId,
+        ...(formData.office && { office: formData.office }),
       };
 
       await addNewAdmin(payload);
@@ -291,9 +294,10 @@ const AddAdminForm = () => {
         email: "",
         designation: "",
         admin_status: "",
+        office: "",
       });
     } catch (error) {
-      handleError("Registration failed. Please try again.", error);
+      handleError(error, "Registration failed. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -424,6 +428,12 @@ const AddAdminForm = () => {
             />
           </FormControl>
         </Box>
+
+        <OfficeSelect
+          stateId={stateId}
+          value={formData.office}
+          onChange={(office) => setFormData({ ...formData, office })}
+        />
 
         {/* Submit Button */}
         <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>

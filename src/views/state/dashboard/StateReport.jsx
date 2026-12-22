@@ -24,6 +24,9 @@ import Logo from "../../../assets/nhia-logo.png";
 import WithAuthorization from "../../../components/auth/withAuthorization";
 import { useAuth } from "../../../components/auth/AuthContext";
 import StakeholderSelect from "../../../shared/StakeholderSelect";
+import { statusLabel } from "../../../utils/complaintStatus";
+import ZoneStateSelect from "../../../shared/ZoneStateSelect";
+import { ownStateId } from "../../../utils/portal";
 
 // const styles = {
 //   borderRadius: "8px",
@@ -65,7 +68,7 @@ const StateReportsPage = () => {
   const handleError = useHandleError();
   const [pieData, setPieData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
-  const stateId = localStorage.getItem("stateId");
+  const stateId = ownStateId();
   const [filters, setFilters] = useState({
     reportType: "status",
     location: stateId || "",
@@ -623,8 +626,8 @@ const StateReportsPage = () => {
   };
 
   // const pieStatusColors = [
-  //   { status: "pending", color: "#FFCC99" },
-  //   { status: "active", color: "#72F172" },
+  //   { status: "not_assigned", color: "#FFCC99" },
+  //   { status: "pending", color: "#4B95DD" },
   //   { status: "closed", color: "#4B95DD" },
   //   { status: "escalated", color: "#E75C5C" },
   // ];
@@ -647,14 +650,14 @@ const StateReportsPage = () => {
             ...s,
             // color: colorObj ? colorObj.color : "#dddddd",
             color: pieColors[i % pieColors.length],
-            title: s.status,
+            title: statusLabel(s.status),
           };
         }),
     [pieData],
   );
 
   const pieStatusData = {
-    labels: filteredPieStatus?.map((s) => s.status) || [],
+    labels: filteredPieStatus?.map((s) => statusLabel(s.status)) || [],
     datasets: [
       {
         data: filteredPieStatus?.map((s) => s.total) || [],
@@ -875,6 +878,15 @@ const StateReportsPage = () => {
                   </Box>
                 </Box>
               ) : null}
+
+              <Box sx={{ alignSelf: "flex-end" }}>
+                <ZoneStateSelect
+                  value={filters.location}
+                  onChange={(state) =>
+                    setFilters((prev) => ({ ...prev, location: state }))
+                  }
+                />
+              </Box>
 
               {/* Location */}
               {/* <Box

@@ -112,8 +112,14 @@ const LoginPage = () => {
           //   JSON.stringify(userDetails?.admin_status?.permissions),
           // );
         }
+        // Clear what an earlier login on this browser may have left behind.
+        localStorage.removeItem("stateId");
+        localStorage.removeItem("zoneId");
         if (userDetails?.state?.id) {
           localStorage.setItem("stateId", userDetails?.state?.id);
+        }
+        if (userDetails?.zone?.id) {
+          localStorage.setItem("zoneId", userDetails?.zone?.id);
         }
         if (userDetails?.hmo?.id) {
           localStorage.setItem("hmoId", userDetails?.hmo?.id);

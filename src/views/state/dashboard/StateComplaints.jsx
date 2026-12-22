@@ -22,6 +22,8 @@ import { complaintCategories, complaintType } from "../../../mock/type";
 import InfoIcon from "@mui/icons-material/Info";
 import WithAuthorization from "../../../components/auth/withAuthorization";
 import FormCardHeader from "../../enrolees/ComplaintForm/FormCardHeader";
+import ZoneStateSelect from "../../../shared/ZoneStateSelect";
+import { isZonalOfficer, ownStateId, portalPath } from "../../../utils/portal";
 
 const initialFilters = {
   type: "",
@@ -29,12 +31,13 @@ const initialFilters = {
   status: "",
   start_date: "",
   end_date: "",
+  state_id: "",
 };
 
 const tabOptions = [
   { tab: "", label: "All Complaints" },
-  { tab: "pending", label: "New Complaints" },
-  { tab: "active", label: "Active Complaints" },
+  { tab: "not_assigned", label: "Not Assigned" },
+  { tab: "pending", label: "Pending Complaints" },
   { tab: "resolved", label: "Resolved Complaints" },
   { tab: "escalated", label: "Escalated Complaints" },
 ];
@@ -42,7 +45,7 @@ const tabOptions = [
 // StateComplaints Component
 const StateComplaintsPage = () => {
   const navigate = useNavigate();
-  const stateId = localStorage.getItem("stateId");
+  const zonal = isZonalOfficer();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -61,8 +64,8 @@ const StateComplaintsPage = () => {
       getComplaints({
         page,
         pageSize,
-        state_id: stateId,
         ...filters,
+        state_id: ownStateId() || filters.state_id,
       }),
   });
 
@@ -159,6 +162,7 @@ const StateComplaintsPage = () => {
       },
     },
     { label: "Date", field: "created_at", align: "center" },
+    ...(zonal ? [{ label: "State", field: "state", align: "center" }] : []),
     { label: "Complainant", field: "name", align: "center" },
     { label: "Complaint no", field: "complaint_no", align: "center" },
     { label: "Complaint type", field: "type", align: "center" },
@@ -180,6 +184,7 @@ const StateComplaintsPage = () => {
       name: `${complaint.firstname || ""} ${complaint.lastname || ""}`.trim(),
       complaint_no: complaint.case_id,
       type: complaint.complaint_type,
+      state: complaint.state?.name,
       id: complaint.id,
       status: complaint.status,
       // Same rule as the API and dashboards: 14+ days in the same open status.
@@ -187,7 +192,7 @@ const StateComplaintsPage = () => {
     }));
 
   const handleViewComplaint = (row) => {
-    navigate(`/stateadmin/complaint/${row.id}`, {
+    navigate(portalPath(`/complaint/${row.id}`), {
       state: { complaint: row?.id },
     });
   };
@@ -236,8 +241,16 @@ const StateComplaintsPage = () => {
         {/* Header */}
         <FormCardHeader
           title="Complaints Received"
-          subtitle="All complaints filed within your state"
+          subtitle={`All complaints filed within your ${zonal ? "zone" : "state"}`}
           subtitleSx={{ mb: 2 }}
+        />
+
+        <ZoneStateSelect
+          value={filters.state_id}
+          onChange={(state) => {
+            setFilters((prev) => ({ ...prev, state_id: state }));
+            setPage(1);
+          }}
         />
 
         {/* Tabs and Filter Button */}
@@ -334,8 +347,8 @@ const StateComplaintsPage = () => {
                     }}
                   >
                     <option value="">All Complaints</option>
+                    <option value="not_assigned">Not Assigned</option>
                     <option value="pending">Pending</option>
-                    <option value="active">Active</option>
                     <option value="resolved">Resolved</option>
                     <option value="escalated">Escalated</option>
                   </select>

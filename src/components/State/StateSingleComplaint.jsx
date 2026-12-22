@@ -11,7 +11,6 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 import {
-  assignComplaint,
   getSingleComplaint,
   getComplaintStatusHistory,
   getComplaintAssignmentHistory,
@@ -22,10 +21,12 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PropTypes from "prop-types";
 import { useState } from "react";
 import { useHandleError, useHandleSuccess } from "../../hooks/useToastHandler";
-import { getUsers } from "../../services/central";
 import { PriorityChip, StatusChip } from "../../shared/StatusChips";
 import ActivityTimeline from "../../shared/ActivityTimeline";
+import { officerDisplay } from "../../utils/complaintStatus";
+import AssignOfficerCard from "../../shared/AssignOfficerCard";
 import ComplaintCaseManagement from "../../shared/ComplaintCaseManagement";
+import { portalPath } from "../../utils/portal";
 
 export const DetailItem = ({ label, value, direction = "column" }) => (
   <Box
@@ -65,6 +66,7 @@ export const StatusInfoCard = ({
   priority,
   state,
   assignedTo,
+  assignedAt,
   resolutionDate,
 }) => {
   const calculateDaysLeft = (date) => {
@@ -110,6 +112,17 @@ export const StatusInfoCard = ({
         value={assignedTo || "Not Assigned"}
         direction="row"
       />
+      {assignedTo && assignedAt && (
+        <DetailItem
+          label="Date Assigned"
+          value={new Date(assignedAt).toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })}
+          direction="row"
+        />
+      )}
       <DetailItem
         label="Resolution Target"
         value={calculateDaysLeft(resolutionDate)}
@@ -124,6 +137,7 @@ StatusInfoCard.propTypes = {
   priority: PropTypes.string,
   state: PropTypes.string,
   assignedTo: PropTypes.string,
+  assignedAt: PropTypes.string,
   resolutionDate: PropTypes.oneOfType([
     PropTypes.string,
     PropTypes.instanceOf(Date),
@@ -135,8 +149,6 @@ const StateSingleComplaintPage = () => {
   const { id } = useParams();
   const handleError = useHandleError();
   const handleSuccess = useHandleSuccess();
-  const [assignedTo, setAssignedTo] = useState("");
-  const [isAssigning, setIsAssigning] = useState(false);
   const [priority, setPriority] = useState("");
   const [isUpdatingPriority, setIsUpdatingPriority] = useState(false);
 
@@ -163,16 +175,6 @@ const StateSingleComplaintPage = () => {
     enabled: !!id,
   });
 
-  const { data: officers } = useQuery({
-    queryKey: ["stateOfficers", complaint?.state?.id],
-    queryFn: () =>
-      getUsers({
-        state: complaint.state.id,
-        role: "StateAdmin",
-      }),
-    enabled: !!complaint?.state?.id,
-  });
-
   const buttonText =
     complaint?.status === "resolved"
       ? "View Resolution"
@@ -181,26 +183,9 @@ const StateSingleComplaintPage = () => {
         : "Resolve Complaint";
 
   const handleCompliant = () => {
-    navigate(`/stateadmin/complaint/${complaint?.id}/thread`, {
+    navigate(portalPath(`/complaint/${complaint?.id}/thread`), {
       state: { thread: complaint?.id },
     });
-  };
-
-  const handleAssignComplaint = async () => {
-    if (!assignedTo) {
-      handleError("Please select an officer to assign.");
-      return;
-    }
-    setIsAssigning(true);
-    try {
-      await assignComplaint({ id, payload: { assigned_to: assignedTo } });
-      handleSuccess("Complaint assigned successfully!");
-      refetch();
-    } catch (error) {
-      handleError(error, "Failed to assign complaint.");
-    } finally {
-      setIsAssigning(false);
-    }
   };
 
   const handleUpdatePriority = async () => {
@@ -483,7 +468,7 @@ const StateSingleComplaintPage = () => {
               refetchAssignmentHistory?.();
             }}
             showActivity={false}
-            onRedirected={() => navigate("/stateadmin/complaints")}
+            onRedirected={() => navigate(portalPath("/complaints"))}
           />
         </Box>
 
@@ -493,64 +478,19 @@ const StateSingleComplaintPage = () => {
             status={complaint?.status}
             priority={complaint?.priority}
             state={complaint?.state?.name}
-            assignedTo={complaint?.assigned_officer_code}
+            assignedTo={officerDisplay(complaint)}
+            assignedAt={complaint?.assigned_at}
             resolutionDate={complaint?.due_date}
           />
 
-          <Card
-            sx={{
-              p: { xs: 2, lg: 2.5 },
-              mt: 3,
-              borderRadius: "12px",
-              boxShadow: "0px 1px 2px 0px #1018280F, 0px 1px 3px 0px #1018281A",
+          <AssignOfficerCard
+            complaint={complaint}
+            onAssigned={() => {
+              refetch();
+              refetchStatusHistory?.();
+              refetchAssignmentHistory?.();
             }}
-          >
-            <Typography
-              variant="h6"
-              sx={{ fontWeight: 600, mb: 1.5, fontSize: "14px" }}
-            >
-              Assign Complaint
-            </Typography>
-            <Divider sx={{ mb: 2.5 }} />
-            <TextField
-              select
-              fullWidth
-              label="Assigned Officer"
-              color="success"
-              value={assignedTo || complaint?.assigned_to || ""}
-              onChange={(e) => setAssignedTo(e.target.value)}
-              sx={{ mb: 2 }}
-            >
-              <MenuItem value="" disabled>
-                Select an officer
-              </MenuItem>
-              {officers?.results?.map((officer) => (
-                <MenuItem key={officer.id} value={officer.id}>
-                  {officer.officer_code} - {officer.state?.name}
-                </MenuItem>
-              ))}
-            </TextField>
-            <Button
-              fullWidth
-              variant="text"
-              onClick={handleAssignComplaint}
-              disabled={isAssigning}
-              sx={{
-                textTransform: "none",
-                color: "#1B5E20",
-                fontSize: "14px",
-                // borderColor: "#1B5E20",
-                backgroundColor: "#E8F5E9",
-                "&:hover": { backgroundColor: "#C8E6C9", color: "#1B5E20" },
-              }}
-            >
-              {isAssigning ? (
-                <CircularProgress size={24} color="inherit" />
-              ) : (
-                "Assign"
-              )}
-            </Button>
-          </Card>
+          />
 
           <Card
             sx={{

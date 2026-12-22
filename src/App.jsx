@@ -8,6 +8,7 @@ import DashboardLayout from "./shared/DashboardLayout";
 // import EnrolleeRoutes from "./views/enrolees/routes";
 import HMORoutes from "./views/hmo/routes";
 import StateRoutes from "./views/state/routes";
+import ZonalRoutes from "./views/zonal/routes";
 import ProviderRoutes from "./views/providers/routes";
 import CentralRoutes from "./views/central/routes";
 // import OnboardingView from "./views/auth/Onboarding";
@@ -70,6 +71,7 @@ function App() {
             <Route path="enrollee/*" element={<EnrolleeRoutes />} />
             <Route path="hmo/*" element={<HMORoutes />} />
             <Route path="stateadmin/*" element={<StateRoutes />} />
+            <Route path="zonaladmin/*" element={<ZonalRoutes />} />
             <Route path="provider/*" element={<ProviderRoutes />} />
             <Route path="admin/*" element={<CentralRoutes />} />
           </Route>

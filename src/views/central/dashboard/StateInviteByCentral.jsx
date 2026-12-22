@@ -6,6 +6,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getUsers } from "../../../services/central";
 import FormCardHeader from "../../enrolees/ComplaintForm/FormCardHeader";
+import ManageOfficerDialog from "../../../shared/ManageOfficerDialog";
+import { isZonalOfficer } from "../../../utils/portal";
 
 const StateInviteByCentral = () => {
   const navigate = useNavigate();
@@ -45,8 +47,12 @@ const StateInviteByCentral = () => {
   //   setIsLoading(false);
   // };
 
+  const [managing, setManaging] = useState(null);
+  const zonal = isZonalOfficer();
+
   const filterOptions = [
     { value: "", label: "All" },
+    ...(zonal ? [] : [{ value: "ZonalAdmin", label: "Zones" }]),
     { value: "StateAdmin", label: "States" },
     { value: "Provider", label: "Providers" },
     { value: "HMO", label: "HMO" },
@@ -68,14 +74,17 @@ const StateInviteByCentral = () => {
 
   const transformedRows =
     (filteredUsers?.results?.length ? filteredUsers : users)?.results
-      ?.filter(
-        (u) =>
-          u.role === "Provider" || u.role === "HMO" || u.role === "StateAdmin",
+      ?.filter((u) =>
+        ["Provider", "HMO", "StateAdmin", "ZonalAdmin"].includes(u.role),
       )
       ?.map((user) => ({
-        name: `${
-          user?.provider?.name || user?.hmo?.name || user?.state?.name + " NHIA"
-        }`.trim(),
+        user,
+        name:
+          user?.provider?.name ||
+          user?.hmo?.name ||
+          (user.role === "ZonalAdmin"
+            ? `${user?.zone?.name} Zonal Office`
+            : `${user?.state?.name} NHIA${user?.office ? ` - ${user.office.name}` : ""}`),
         created_at: new Date(user.created_at).toLocaleDateString(),
         id: user.id,
         email: user.email,
@@ -83,8 +92,13 @@ const StateInviteByCentral = () => {
           user?.provider?.state?.name ||
           user?.hmo?.state?.name ||
           user?.state?.name ||
+          user?.zone?.name ||
           "N/A",
-        status: user.verified ? "active" : "request sent",
+        status: !user.is_active && user.verified
+          ? "deactivated"
+          : user.verified
+            ? "active"
+            : "request sent",
       })) || [];
 
   // console.log("Transformed Rows (Before Render):", transformedRows);
@@ -140,7 +154,7 @@ const StateInviteByCentral = () => {
             gap: 2,
           }}
         >
-          <FormCardHeader title="State Invites" />
+          <FormCardHeader title={zonal ? "State Offices" : "Zonal & State Offices"} />
           <Button
             variant="contained"
             size="medium"
@@ -165,7 +179,7 @@ const StateInviteByCentral = () => {
         {/* Search and Sort */}
         <Box sx={{ py: { xs: 2, md: 4 } }}>
           <SearchFilter
-            placeholder="Search states"
+            placeholder="Search by name or email"
             searchValue={searchTerm}
             width={"482px"}
             onSearchChange={(e) => {
@@ -193,7 +207,9 @@ const StateInviteByCentral = () => {
           <ReusableTable
             columns={getColumns()}
             rows={transformedRows}
-            showActions={false}
+            showActions={true}
+            actionButtonText="Manage"
+            onViewClick={(row) => setManaging(row.user)}
             showStatus={true}
             statusLabel={"Status"}
             pagination={true}
@@ -210,6 +226,13 @@ const StateInviteByCentral = () => {
           />
         </Box>
       </Card>
+      {managing && (
+        <ManageOfficerDialog
+          officer={managing}
+          onClose={() => setManaging(null)}
+          onSaved={refetch}
+        />
+      )}
     </Box>
   );
 };

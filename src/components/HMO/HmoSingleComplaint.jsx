@@ -18,6 +18,7 @@ import { DetailItem, StatusInfoCard } from "../State/StateSingleComplaint";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { PriorityChip, StatusChip } from "../../shared/StatusChips";
 import ActivityTimeline from "../../shared/ActivityTimeline";
+import { officerDisplay } from "../../utils/complaintStatus";
 
 const HmoSingleComplaintPage = () => {
   const navigate = useNavigate();
@@ -317,7 +318,8 @@ const HmoSingleComplaintPage = () => {
             status={complaint?.status}
             priority={complaint?.priority}
             state={complaint?.state?.name}
-            assignedTo={complaint?.assigned_officer_code}
+            assignedTo={officerDisplay(complaint)}
+            assignedAt={complaint?.assigned_at}
             resolutionDate={complaint?.due_date}
           />
         </Box>

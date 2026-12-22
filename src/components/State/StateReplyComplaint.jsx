@@ -27,6 +27,7 @@ import {
 import { useHandleError, useHandleSuccess } from "../../hooks/useToastHandler";
 import { convertToBase64 } from "../../utils/convertTobase64";
 import WithAuthorization from "../auth/withAuthorization";
+import { portalPath } from "../../utils/portal";
 // import { convertFileToBase64 } from "../../utils/convertTobase64";
 // import { getAllHmo } from "../../services/settings";
 
@@ -126,7 +127,7 @@ const StateReplyComplaintPage = () => {
       setAttachments({});
       handleSuccess(res.data?.message || "Response sent successfully");
       if (res.data?.id) {
-        navigate(`/stateadmin/complaint/${complaint?.id}/thread`, {
+        navigate(portalPath(`/complaint/${complaint?.id}/thread`), {
           state: { thread: complaint?.id },
         });
       }

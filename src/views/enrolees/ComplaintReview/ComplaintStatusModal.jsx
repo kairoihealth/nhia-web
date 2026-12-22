@@ -53,10 +53,10 @@ const ratingIcons = [
 
 const getFeedbackMessage = (complaint) => {
   switch (complaint?.status?.toLowerCase()) {
+    case "not_assigned":
+      return "Your complaint has been received and will be assigned to a complaint officer shortly.";
     case "pending":
-      return "Your complaint is currently pending and will be reviewed shortly.";
-    case "active":
-      return "Your complaint is actively being investigated. We will provide updates as soon as they are available.";
+      return "Your complaint is with a complaint officer. We will provide updates as soon as they are available.";
     case "closed":
       return `Dear ${complaint?.firstname || ""}, your complaint against ${
         complaint?.complaint_against === "HMO"

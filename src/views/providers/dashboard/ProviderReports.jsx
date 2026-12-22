@@ -17,6 +17,7 @@ import autoTable from "jspdf-autotable";
 import Logo from "../../../assets/nhia-logo.png";
 import { useAuth } from "../../../components/auth/AuthContext";
 import WithAuthorization from "../../../components/auth/withAuthorization";
+import { statusLabel } from "../../../utils/complaintStatus";
 
 const textStyles = {
   "& .MuiOutlinedInput-root": {
@@ -465,8 +466,8 @@ const ProviderReportsPage = () => {
   };
 
   const pieColors = [
-    { status: "pending", color: "#FFCC99" },
-    { status: "active", color: "#4B95DD" },
+    { status: "not_assigned", color: "#FFCC99" },
+    { status: "pending", color: "#4B95DD" },
     { status: "closed", color: "#72F172" },
     { status: "escalated", color: "#E75C5C" },
     { status: "resolved", color: "#72F172" },
@@ -493,14 +494,14 @@ const ProviderReportsPage = () => {
           return {
             ...s,
             color: colorObj ? colorObj.color : "#dddddd",
-            title: s.status,
+            title: statusLabel(s.status),
           };
         }),
     [pieData],
   );
 
   const pieStatusData = {
-    labels: filteredPieStatus?.map((s) => s.status) || [],
+    labels: filteredPieStatus?.map((s) => statusLabel(s.status)) || [],
     datasets: [
       {
         data: filteredPieStatus?.map((s) => s.total) || [],
