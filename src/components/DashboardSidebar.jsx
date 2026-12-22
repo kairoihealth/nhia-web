@@ -128,6 +128,62 @@ const menuData = {
       link: "/stateadmin/settings",
     },
   ],
+  ZonalAdmin: [
+    {
+      id: 1,
+      label: "Dashboard",
+      icon: <FiHome />,
+      link: "/zonaladmin/dashboard",
+    },
+    {
+      id: 2,
+      label: "Complaints",
+      icon: <FaRegComment />,
+      link: "/zonaladmin/complaints",
+    },
+    {
+      id: 3,
+      label: "State Performance",
+      icon: <TbReportAnalytics />,
+      link: "/zonaladmin/performance",
+    },
+    {
+      id: 4,
+      label: "Reports",
+      icon: <TbReportAnalytics />,
+      link: "/zonaladmin/reports",
+    },
+    {
+      id: 5,
+      label: "Notifications",
+      icon: <FiBell />,
+      link: "/zonaladmin/notifications",
+    },
+    {
+      id: 6,
+      label: "State Offices",
+      icon: <LuBuilding2 />,
+      link: "/zonaladmin/offices",
+    },
+    {
+      id: 7,
+      label: "Providers & HMO",
+      icon: <LuCross />,
+      link: "/zonaladmin/invitations",
+    },
+    {
+      id: 8,
+      label: "Workload",
+      icon: <TbReportAnalytics />,
+      link: "/zonaladmin/workload",
+    },
+    {
+      id: 9,
+      label: "Profile",
+      icon: <FiUser />,
+      link: "/zonaladmin/profile",
+    },
+  ],
   Admin: [
     { id: 1, label: "Dashboard", icon: <FiHome />, link: "/admin/dashboard" },
     { id: 1, label: "Analysis", icon: <FiHome />, link: "/admin/analysis" },
@@ -151,7 +207,7 @@ const menuData = {
     },
     {
       id: 4,
-      label: "State Invites",
+      label: "Zonal & State Offices",
       icon: <LuCross />,
       link: "/admin/state/invite",
     },

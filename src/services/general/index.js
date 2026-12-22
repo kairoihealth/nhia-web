@@ -58,6 +58,13 @@ export const getComplaints = async ({
   }
 };
 
+export const getStatePerformance = async ({ start_date, end_date } = {}) => {
+  const response = await Api.get(e.GET_STATE_PERFORMANCE, {
+    params: { start_date: start_date || undefined, end_date: end_date || undefined },
+  });
+  return response.data;
+};
+
 export const getWorkloadSummary = async (params) => {
   try {
     const response = await Api.get(e.GET_WORKLOAD_SUMMARY, { params });
@@ -153,6 +160,11 @@ export const respondToComplaint = async (payload) => {
     console.error("Failed to respond to complaint:", error);
     throw error;
   }
+};
+
+export const withdrawComplaint = async (id) => {
+  const response = await Api.post(e.WITHDRAW_COMPLAINT(id));
+  return response;
 };
 
 export const updateComplaintStatus = async ({ id, payload }) => {

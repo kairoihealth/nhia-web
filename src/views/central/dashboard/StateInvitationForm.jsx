@@ -2,13 +2,13 @@ import {
   Box,
   Button,
   CircularProgress,
+  MenuItem,
   TextField,
   Typography,
   Card,
 } from "@mui/material";
 import SuccessModal from "../../../shared/SuccessModal";
 import { useMemo, useState } from "react";
-import { getStates } from "../../../services/settings";
 import ReactSelect from "react-select";
 import { selectStyles, textFieldStyles } from "../../../utils/style";
 import { useHandleError } from "../../../hooks/useToastHandler";
@@ -18,6 +18,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import FormCardHeader from "../../enrolees/ComplaintForm/FormCardHeader";
 import { getAdminStatuses } from "../../../services/adminSettings";
+import OfficeSelect from "../../../shared/OfficeSelect";
+import useAreaStates from "../../../hooks/useAreaStates";
+import { isHeadquarters, portalPath } from "../../../utils/portal";
 
 const StateInvitationForm = () => {
   const navigate = useNavigate();
@@ -43,26 +46,28 @@ const StateInvitationForm = () => {
     (status) => status?.is_active && status?.permissions?.length >= 5,
   )[0];
 
-  const { data: statesData, isLoading: statesLoading } = useQuery({
-    queryKey: ["statesQueryKey"],
-    queryFn: () =>
-      getStates({
-        page: 1,
-        pageSize: 100,
-      }),
-  });
+  // Headquarters invites Zonal and State Offices; a Zonal Office invites the
+  // State Offices of its zone.
+  const canInviteZones = isHeadquarters();
+  const [level, setLevel] = useState("StateAdmin");
+  const [zone, setZone] = useState(null);
+  const [office, setOffice] = useState("");
+  const invitingZone = canInviteZones && level === "ZonalAdmin";
 
-  const states = useMemo(
+  const { states: areaStates, isLoading: statesLoading } = useAreaStates();
+  const states = areaStates.map((s) => ({ value: s.id, label: s.name }));
+  const zones = useMemo(
     () =>
-      statesData?.results?.map((state) => ({
-        value: state.id,
-        label: state.name,
-      })) || [],
-    [statesData],
+      [...new Map(areaStates.map((s) => [s.region?.id, s.region])).values()]
+        .filter(Boolean)
+        .map((r) => ({ value: r.id, label: r.name }))
+        .sort((x, y) => x.label.localeCompare(y.label)),
+    [areaStates],
   );
 
   const handleStateChange = (selectedOption) => {
     setSelectedState(selectedOption);
+    setOffice("");
   };
 
   const handleEmailChange = (event) => {
@@ -73,7 +78,9 @@ const StateInvitationForm = () => {
     const newErrors = {};
 
     if (!email?.trim()) newErrors.email = "Email is required.";
-    if (!selectedState) newErrors.state = "State is required.";
+    if (invitingZone && !zone) newErrors.state = "Zone is required.";
+    if (!invitingZone && !selectedState)
+      newErrors.state = "State is required.";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -88,15 +95,20 @@ const StateInvitationForm = () => {
 
       const payload = {
         email: email,
-        role: "StateAdmin",
-        state: selectedState.value,
-        admin_status: activeStatus.id,
+        ...(invitingZone
+          ? { role: "ZonalAdmin", zone: zone.value }
+          : {
+              role: "StateAdmin",
+              state: selectedState.value,
+              ...(office && { office }),
+            }),
+        admin_status: activeStatus?.id,
       };
 
       await inviteStateUser(payload);
       setModalOpen(true);
       setTimeout(() => {
-        navigate("/admin/state/invite");
+        navigate(canInviteZones ? "/admin/state/invite" : portalPath("/offices"));
         setEmail("");
         setSelectedState(null);
       }, 4000);
@@ -156,6 +168,23 @@ const StateInvitationForm = () => {
           />
         </Box>
 
+        {canInviteZones && (
+          <TextField
+            select
+            fullWidth
+            label="Invite a"
+            color="success"
+            value={level}
+            onChange={(e) => {
+              setLevel(e.target.value);
+              setErrors({});
+            }}
+          >
+            <MenuItem value="ZonalAdmin">Zonal Office</MenuItem>
+            <MenuItem value="StateAdmin">State Office</MenuItem>
+          </TextField>
+        )}
+
         <Box flex={1} sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
           <Typography
             sx={{
@@ -165,7 +194,7 @@ const StateInvitationForm = () => {
               lineHeight: "24px",
             }}
           >
-            State
+            {invitingZone ? "Zone" : "State"}
             <span style={{ color: "#099243", marginLeft: "6px" }}>*</span>
           </Typography>
           {statesLoading ? (
@@ -174,10 +203,11 @@ const StateInvitationForm = () => {
             <Box>
               <ReactSelect
                 styles={selectStyles}
-                value={selectedState}
-                onChange={handleStateChange}
-                options={states}
-                placeholder="Select State"
+                key={level}
+                value={invitingZone ? zone : selectedState}
+                onChange={invitingZone ? setZone : handleStateChange}
+                options={invitingZone ? zones : states}
+                placeholder={invitingZone ? "Select Zone" : "Select State"}
               />
               {errors.state && (
                 <Typography sx={{ color: "red", fontSize: "13px", mt: 0.5 }}>
@@ -187,6 +217,14 @@ const StateInvitationForm = () => {
             </Box>
           )}
         </Box>
+
+        {!invitingZone && (
+          <OfficeSelect
+            stateId={selectedState?.value}
+            value={office}
+            onChange={setOffice}
+          />
+        )}
 
         {/* Button */}
         <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>

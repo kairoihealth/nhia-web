@@ -1,4 +1,11 @@
-import { Box, Button, Card, TextField, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Card,
+  MenuItem,
+  TextField,
+  Typography,
+} from "@mui/material";
 import SuccessModal from "../../../shared/SuccessModal";
 import { useState } from "react";
 import ReactSelect from "react-select";
@@ -10,13 +17,18 @@ import { inviteStateUser } from "../../../services/central";
 import { useNavigate } from "react-router-dom";
 import { getAdminStatuses } from "../../../services/adminSettings";
 import FormCardHeader from "../../enrolees/ComplaintForm/FormCardHeader";
+import useAreaStates from "../../../hooks/useAreaStates";
+import { isZonalOfficer, ownStateId, portalPath } from "../../../utils/portal";
 
 const accountType = [
   { id: "HMO", label: "HMO", value: "HMO" },
   { id: "Provider", label: "Provider", value: "Provider" },
 ];
 const InvitationForm = () => {
-  const stateId = localStorage.getItem("stateId");
+  const zonal = isZonalOfficer();
+  const [zoneState, setZoneState] = useState("");
+  const stateId = ownStateId() || zoneState;
+  const { states } = useAreaStates({ enabled: zonal });
   const navigate = useNavigate();
   const handleError = useHandleError();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -57,6 +69,7 @@ const InvitationForm = () => {
     const newErrors = {};
 
     if (!email?.trim()) newErrors.email = "Email is required.";
+    if (!stateId) newErrors.state = "State is required.";
     if (!selectedType) newErrors.type = "Account type is required.";
     if (selectedType.value === "HMO" && !hmo)
       newErrors.hmo = "Please select an HMO";
@@ -95,7 +108,7 @@ const InvitationForm = () => {
 
       setModalOpen(true);
       setTimeout(() => {
-        navigate("/stateadmin/invitations");
+        navigate(portalPath("/invitations"));
         setEmail("");
         setSelectedType(null);
         setHmo(null);
@@ -157,6 +170,25 @@ const InvitationForm = () => {
             helperText={errors.email}
           />
         </Box>
+
+        {zonal && (
+          <TextField
+            select
+            fullWidth
+            label="State"
+            color="success"
+            value={zoneState}
+            onChange={(e) => setZoneState(e.target.value)}
+            error={!!errors.state}
+            helperText={errors.state}
+          >
+            {states.map((state) => (
+              <MenuItem key={state.id} value={state.id}>
+                {state.name}
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
 
         <Box flex={1} sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
           <Typography

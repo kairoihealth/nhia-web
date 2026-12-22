@@ -5,10 +5,15 @@ import { useQuery } from "@tanstack/react-query";
 import { getWorkloadSummary } from "../../../services/general";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import ZoneStateSelect from "../../../shared/ZoneStateSelect";
+import { isZonalOfficer, ownStateId } from "../../../utils/portal";
 
 const StateWorkloadSummary = () => {
   const navigate = useNavigate();
-  const stateId = localStorage.getItem("stateId");
+  const zonal = isZonalOfficer();
+  const [zoneState, setZoneState] = useState("");
+  const stateId = ownStateId() || zoneState || undefined;
 
   const {
     data: workload,
@@ -18,12 +23,14 @@ const StateWorkloadSummary = () => {
   } = useQuery({
     queryKey: ["workloadSummary", stateId],
     queryFn: () => getWorkloadSummary({ state_id: stateId }),
-    enabled: !!stateId,
   });
 
+  const hasOffices = workload?.admins?.some((admin) => admin.office);
   const columns = [
     { label: "Officer Name", field: "name" },
     { label: "Officer Code", field: "officer_code" },
+    ...(zonal ? [{ label: "State", field: "state" }] : []),
+    ...(hasOffices ? [{ label: "Office", field: "office" }] : []),
     { label: "Active Cases", field: "active_case_count" },
     { label: "Overdue", field: "overdue_case_count" },
     { label: "Lifetime Assigned", field: "assigned_count" },
@@ -34,6 +41,8 @@ const StateWorkloadSummary = () => {
     ...admin,
     name: `${admin.firstname || ""} ${admin.lastname || ""}`.trim() || admin.email,
     officer_code: admin.officer_code || "-",
+    state: admin.state || (admin.role === "ZonalAdmin" ? "Zonal office" : "-"),
+    office: admin.office || "-",
   }));
 
   if (isLoading) {
@@ -91,6 +100,9 @@ const StateWorkloadSummary = () => {
           An overview of case distribution across your team members.
         </Typography>
 
+        <Box sx={{ mb: 2 }}>
+          <ZoneStateSelect value={zoneState} onChange={setZoneState} />
+        </Box>
         <Box sx={{ width: "100%", overflowX: "auto" }}>
           <ReusableTable
             columns={columns}
@@ -107,7 +119,7 @@ const StateWorkloadSummary = () => {
           />
         </Box>
       </Card>
-      <TatSummaryCard />
+      <TatSummaryCard stateId={zoneState} />
     </Box>
   );
 };

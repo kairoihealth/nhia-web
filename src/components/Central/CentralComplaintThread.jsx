@@ -29,7 +29,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { RoleBadge } from "../State/StateComplaintThread";
 import FormCardHeader from "../../views/enrolees/ComplaintForm/FormCardHeader";
 import { StatusChip } from "../../shared/StatusChips";
-import { STATUS_DESCRIPTIONS } from "../../utils/complaintStatus";
+import { STATUS_DESCRIPTIONS, nextStatusOptions, statusLabel } from "../../utils/complaintStatus";
 
 const feedbackRequired = (status) => ["resolved", "escalated"].includes(status);
 
@@ -247,11 +247,14 @@ if (!newStatus) return;
                               setFeedbackModalOpen(true);
                             }}
                           >
-                            <option value="">Change status</option>
-                            <option value="pending">Pending</option>
-                            <option value="active">Active</option>
-                            <option value="resolved">Resolved</option>
-                            <option value="escalated">Escalated</option>
+                            <option value={complaint?.status || ""}>
+                        {statusLabel(complaint?.status)}
+                      </option>
+                      {nextStatusOptions(complaint?.status).map((s) => (
+                        <option key={s.value} value={s.value}>
+                          {s.label}
+                        </option>
+                      ))}
                           </select>
                         )}
                       </Box>
@@ -530,7 +533,7 @@ if (!newStatus) return;
                         : "";
 
                     const officerTag =
-                      response.response_by?.role === "StateAdmin"
+                      response.response_by?.officer_code
                         ? ` ${response.response_by?.officer_code}`
                         : `${response.response_by?.firstname} ${response.response_by?.lastname}`;
 

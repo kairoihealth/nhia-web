@@ -30,6 +30,7 @@ const DashboardLayout = ({ username }) => {
       <Box
         sx={{
           flexGrow: 1,
+          minWidth: 0, // let wide tables scroll inside their card
           // ml: "269px", // Offset for the sidebar width
           height: "100%",
           display: "flex",

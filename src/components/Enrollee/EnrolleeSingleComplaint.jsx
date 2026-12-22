@@ -12,7 +12,7 @@ import {
   getSingleComplaint,
   getComplaintStatusHistory,
   getComplaintAssignmentHistory,
-  updateComplaintStatus,
+  withdrawComplaint,
 } from "../../services/general";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PropTypes from "prop-types";
@@ -21,6 +21,7 @@ import { useHandleError, useHandleSuccess } from "../../hooks/useToastHandler";
 import { useState } from "react";
 import { PriorityChip, StatusChip } from "../../shared/StatusChips";
 import ActivityTimeline from "../../shared/ActivityTimeline";
+import { officerDisplay } from "../../utils/complaintStatus";
 
 const DetailItem = ({ label, value }) => (
   <Box sx={{ mb: 2 }}>
@@ -78,9 +79,6 @@ const EnrolleeSingleComplaint = () => {
     "\n\nAdditional Information:\n",
   );
 
-  const assignedOfficerName =
-    complaint?.assigned_to && complaint?.assigned_officer_code;
-
   const resolutionDate = complaint?.due_date;
 
   const threadButtonText =
@@ -93,13 +91,7 @@ const EnrolleeSingleComplaint = () => {
   const handleCloseComplaint = async () => {
     setIsClosing(true);
     try {
-      await updateComplaintStatus({
-        id,
-        payload: {
-          status: "closed",
-          feedback: "Complaint withdrawn by enrollee.",
-        },
-      });
+      await withdrawComplaint(id);
       handleSuccess("Complaint has been successfully withdrawn.");
       refetch();
     } catch (error) {
@@ -372,7 +364,8 @@ const EnrolleeSingleComplaint = () => {
             status={complaint?.status}
             priority={complaint?.priority}
             state={complaint?.state?.name}
-            assignedTo={assignedOfficerName}
+            assignedTo={officerDisplay(complaint)}
+            assignedAt={complaint?.assigned_at}
             resolutionDate={resolutionDate}
           />
         </Box>

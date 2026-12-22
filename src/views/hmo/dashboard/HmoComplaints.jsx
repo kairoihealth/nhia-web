@@ -31,8 +31,8 @@ const initialFilters = {
 
 const tabOptions = [
   { tab: "", label: "All Complaints" },
-  { tab: "pending", label: "New Complaints" },
-  { tab: "active", label: "Active Complaints" },
+  { tab: "not_assigned", label: "Not Assigned" },
+  { tab: "pending", label: "Pending Complaints" },
   { tab: "resolved", label: "Resolved Complaints" },
   { tab: "escalated", label: "Escalated Complaints" },
 ];
@@ -263,8 +263,8 @@ const HmoComplaintsPage = () => {
                     }}
                   >
                     <option value="">All Complaints</option>
+                    <option value="not_assigned">Not Assigned</option>
                     <option value="pending">Pending</option>
-                    <option value="active">Active</option>
                     <option value="resolved">Resolved</option>
                     <option value="escalated">Escalated</option>
                   </select>

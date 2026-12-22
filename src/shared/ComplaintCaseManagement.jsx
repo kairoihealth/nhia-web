@@ -26,7 +26,7 @@ import {
 import { getStates } from "../services/settings";
 import { useHandleError, useHandleSuccess } from "../hooks/useToastHandler";
 import FormCardHeader from "../views/enrolees/ComplaintForm/FormCardHeader";
-import { OPEN_STATUSES, STATUS_DESCRIPTIONS } from "../utils/complaintStatus";
+import { OPEN_STATUSES, STATUS_DESCRIPTIONS, statusLabel } from "../utils/complaintStatus";
 
 const OUTSTANDING_REQUIREMENTS = [
   { value: "", label: "Nothing outstanding" },
@@ -182,9 +182,11 @@ const ComplaintCaseManagement = ({
     enabled: Boolean(redirectOpen && toState),
   });
   // A state admin's workload view is limited to their own state, so keep only
-  // officers who actually belong to the receiving state.
+  // officers who actually cover the receiving state.
   const officers = (officersData?.admins || []).filter(
-    (o) => o.role === "StateAdmin" && o.state_id === toState,
+    (o) =>
+      (o.role === "StateAdmin" && o.state_id === toState) ||
+      o.role === "ZonalAdmin",
   );
   const submitRedirect = async () => {
     setRedirecting(true);
@@ -366,7 +368,7 @@ const ComplaintCaseManagement = ({
         notes.map((n) => (
           <Box key={n.id} sx={{ py: 1.25, borderBottom: "1px solid #F0F0F0" }}>
             <Typography sx={{ fontSize: "12px", color: "#595959" }}>
-              {personName(n.author)} · {formatDate(n.created_at)} · while {n.status_at_time}
+              {personName(n.author)} · {formatDate(n.created_at)} · while {statusLabel(n.status_at_time)}
             </Typography>
             {n.outstanding_requirement && (
               <Typography sx={{ fontSize: "12px", color: "#E65100", fontWeight: 600 }}>

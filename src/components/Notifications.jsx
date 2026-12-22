@@ -25,6 +25,7 @@ import FormCardHeader from "../views/enrolees/ComplaintForm/FormCardHeader";
 import { useHandleError, useHandleSuccess } from "../hooks/useToastHandler";
 import MarkEmailReadIcon from "@mui/icons-material/MarkEmailRead";
 import DraftsIcon from "@mui/icons-material/Drafts";
+import { OFFICER_ROLES, portalPath } from "../utils/portal";
 
 const Notifications = () => {
   const queryClient = useQueryClient();
@@ -35,7 +36,6 @@ const Notifications = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
   const [page, setPage] = useState(1);
   const pageSize = 15;
-  const userRole = localStorage.getItem("userRole");
 
   const {
     data: notifications,
@@ -84,25 +84,7 @@ const Notifications = () => {
 
   const handleViewComplaint = (notification) => {
     if (notification.target_type === "complaint" && notification.target_id) {
-      let basePath = "";
-      switch (userRole) {
-        case "Admin":
-          basePath = "/admin";
-          break;
-        case "StateAdmin":
-          basePath = "/stateadmin";
-          break;
-        case "Enrollee":
-          basePath = "/enrollee";
-          break;
-        case "HMO":
-          basePath = "/hmo";
-          break;
-        case "Provider":
-          basePath = "/provider";
-          break;
-      }
-      navigate(`${basePath}/complaint/${notification.target_id}`);
+      navigate(portalPath(`/complaint/${notification.target_id}`));
     }
   };
 
@@ -247,9 +229,9 @@ const Notifications = () => {
                         color="text.secondary"
                       >
                         {[
-                          (notification.actor_details?.role === "Admin" ||
-                            notification.actor_details?.role ===
-                              "StateAdmin") &&
+                          OFFICER_ROLES.includes(
+                            notification.actor_details?.role,
+                          ) &&
                             `By: ${notification.actor_details?.officer_code || "Officer"} `,
                         //   notification.verb,
                           notification.created_at &&

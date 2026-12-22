@@ -30,7 +30,8 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PropTypes from "prop-types";
 import FormCardHeader from "../../views/enrolees/ComplaintForm/FormCardHeader";
 import { StatusChip } from "../../shared/StatusChips";
-import { STATUS_DESCRIPTIONS } from "../../utils/complaintStatus";
+import { STATUS_DESCRIPTIONS, nextStatusOptions, statusLabel } from "../../utils/complaintStatus";
+import { OFFICER_ROLES, portalPath } from "../../utils/portal";
 
 const feedbackRequired = (status) => ["resolved", "escalated"].includes(status);
 
@@ -39,6 +40,7 @@ const roleColors = {
   provider: { backgroundColor: "#E3F2FD", color: "#0D47A1" },
   enrollee: { backgroundColor: "#F5F5F5", color: "#212121" },
   stateadmin: { backgroundColor: "#E8F5E9", color: "#1B5E20" },
+  zonaladmin: { backgroundColor: "#E8F5E9", color: "#1B5E20" },
   admin: { backgroundColor: "#E8F5E9", color: "#1B5E20" },
   default: { backgroundColor: "#F5F5F5", color: "#616161" },
 };
@@ -48,7 +50,7 @@ export const RoleBadge = ({ role = "" }) => {
   const colors = roleColors[roleKey] || roleColors.default;
   return (
     <Chip
-      label={role === "StateAdmin" || role === "Admin" ? "Officer" : role}
+      label={OFFICER_ROLES.includes(role) ? "Officer" : role}
       size="small"
       sx={{
         backgroundColor: colors.backgroundColor,
@@ -130,7 +132,7 @@ const StateComplaintThreadPage = () => {
   };
 
   const handleReply = (to) => {
-    navigate(`/stateadmin/complaint/${complaint?.id}/reply`, {
+    navigate(portalPath(`/complaint/${complaint?.id}/reply`), {
       state: {
         thread,
         to,
@@ -227,7 +229,7 @@ const StateComplaintThreadPage = () => {
                   <Typography
                     role="button"
                     onClick={() =>
-                      navigate(`/stateadmin/complaint/${complaint?.id}`, {
+                      navigate(portalPath(`/complaint/${complaint?.id}`), {
                         state: { complaint: complaint?.id },
                       })
                     }
@@ -277,11 +279,14 @@ if (!newStatus) return;
                               setFeedbackModalOpen(true);
                             }}
                           >
-                            <option value="">Change status</option>
-                            <option value="pending">Pending</option>
-                            <option value="active">Active</option>
-                            <option value="resolved">Resolved</option>
-                            <option value="escalated">Escalated</option>
+                            <option value={complaint?.status || ""}>
+                        {statusLabel(complaint?.status)}
+                      </option>
+                      {nextStatusOptions(complaint?.status).map((s) => (
+                        <option key={s.value} value={s.value}>
+                          {s.label}
+                        </option>
+                      ))}
                           </select>
                         )}
                       </Box>
