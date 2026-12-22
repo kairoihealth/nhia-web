@@ -59,6 +59,11 @@ export const getStates = async () => {
   }
 };
 
+export const getOffices = async (params) => {
+  const response = await Api.get(e.GET_OFFICES, { params });
+  return response.data;
+};
+
 export const getSingleState = async (id) => {
   try {
     const response = await Api.get(e.GET_SINGLE_STATE(id));

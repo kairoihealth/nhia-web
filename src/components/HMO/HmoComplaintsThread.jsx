@@ -29,6 +29,8 @@ import { StatusChip } from "../../shared/StatusChips";
 import { RoleBadge } from "../State/StateComplaintThread";
 import FormCardHeader from "../../views/enrolees/ComplaintForm/FormCardHeader";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { nextStatusOptions, statusLabel } from "../../utils/complaintStatus";
+import { OFFICER_ROLES } from "../../utils/portal";
 
 const HmoComplaintsThreadPage = () => {
   const handleError = useHandleError();
@@ -249,11 +251,14 @@ const HmoComplaintsThreadPage = () => {
                         }
                       }}
                     >
-                      <option value="">Change status</option>
-                      <option value="pending">Pending</option>
-                      <option value="active">Active</option>
-                      <option value="resolved">Resolved</option>
-                      <option value="escalated">Escalated</option>
+                      <option value={complaint?.status || ""}>
+                        {statusLabel(complaint?.status)}
+                      </option>
+                      {nextStatusOptions(complaint?.status).map((s) => (
+                        <option key={s.value} value={s.value}>
+                          {s.label}
+                        </option>
+                      ))}
                     </select>
                   )}
                 </Box>
@@ -506,7 +511,7 @@ const HmoComplaintsThreadPage = () => {
 
                   const officerTag =
                     response.response_by?.role === "Admin" ||
-                    response.response_by?.role === "StateAdmin"
+                    OFFICER_ROLES.includes(response.response_by?.role)
                       ? ` ${response.response_by?.officer_code || "Officer"}`
                       : "";
 

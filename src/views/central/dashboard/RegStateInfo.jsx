@@ -16,6 +16,7 @@ import {
 } from "../../../services/general";
 import { useMemo } from "react";
 import { shortenDay } from "../../../utils/general";
+import { statusLabel } from "../../../utils/complaintStatus";
 
 const stateData = {
   "north-west": [
@@ -91,8 +92,8 @@ const RegStateInfo = () => {
   });
 
   const pieStatusColors = [
-    { status: "pending", color: "#FFCC99" },
-    { status: "active", color: "#72F172" },
+    { status: "not_assigned", color: "#FFCC99" },
+    { status: "pending", color: "#4B95DD" },
     { status: "closed", color: "#4B95DD" },
     { status: "escalated", color: "#E75C5C" },
   ];
@@ -103,14 +104,14 @@ const RegStateInfo = () => {
         return {
           ...s,
           color: colorObj ? colorObj.color : "#dddddd",
-          title: s.status,
+          title: statusLabel(s.status),
         };
       }),
     [complaintStats?.status]
   );
 
   const pieStatusData = {
-    labels: filteredPieStatus?.map((s) => s.status) || [],
+    labels: filteredPieStatus?.map((s) => statusLabel(s.status)) || [],
     datasets: [
       {
         data: filteredPieStatus?.map((s) => s.total) || [],

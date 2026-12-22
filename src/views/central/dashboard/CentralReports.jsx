@@ -24,6 +24,7 @@ import Logo from "../../../assets/nhia-logo.png";
 import { useAuth } from "../../../components/auth/AuthContext";
 import WithAuthorization from "../../../components/auth/withAuthorization";
 import StakeholderSelect from "../../../shared/StakeholderSelect";
+import { statusLabel } from "../../../utils/complaintStatus";
 
 // const styles = {
 //   borderRadius: "8px",
@@ -641,14 +642,14 @@ const CentralReportsPage = () => {
             ...s,
             // color: colorObj ? colorObj.color : "#dddddd",
             color: pieColors[i % pieColors.length],
-            title: s.status,
+            title: statusLabel(s.status),
           };
         }),
     [pieData],
   );
 
   const pieStatusData = {
-    labels: filteredPieStatus?.map((s) => s.status) || [],
+    labels: filteredPieStatus?.map((s) => statusLabel(s.status)) || [],
     datasets: [
       {
         data: filteredPieStatus?.map((s) => s.total) || [],

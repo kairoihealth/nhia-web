@@ -32,6 +32,7 @@ import { useRef } from "react";
 import { useEffect } from "react";
 import { FiChevronDown } from "react-icons/fi";
 import FormCardHeader from "../../enrolees/ComplaintForm/FormCardHeader";
+import { statusLabel } from "../../../utils/complaintStatus";
 
 const initialFilters = {
   status: "",
@@ -116,8 +117,8 @@ const Dashboard = () => {
   }, [isFilterOpen]);
 
   const pieStatusColors = [
-    { status: "pending", color: "#FFCC99" },
-    { status: "active", color: "#4B95DD" },
+    { status: "not_assigned", color: "#FFCC99" },
+    { status: "pending", color: "#4B95DD" },
     { status: "closed", color: "#72F172" },
     { status: "escalated", color: "#E75C5C" },
     { status: "resolved", color: "#72F172" },
@@ -129,14 +130,14 @@ const Dashboard = () => {
         return {
           ...s,
           color: colorObj ? colorObj.color : "#dddddd",
-          title: s.status,
+          title: statusLabel(s.status),
         };
       }),
     [complaintStats?.status],
   );
 
   const pieStatusData = {
-    labels: filteredPieStatus?.map((s) => s.status) || [],
+    labels: filteredPieStatus?.map((s) => statusLabel(s.status)) || [],
     datasets: [
       {
         data: filteredPieStatus?.map((s) => s.total) || [],
@@ -662,8 +663,8 @@ const Dashboard = () => {
                         }}
                       >
                         <option value="">All Complaints</option>
+                        <option value="not_assigned">Not Assigned</option>
                         <option value="pending">Pending</option>
-                        <option value="active">Active</option>
                         <option value="closed">Closed</option>
                         <option value="escalated">Escalated</option>
                       </select>

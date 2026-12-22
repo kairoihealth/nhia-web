@@ -28,6 +28,8 @@ import { FiChevronDown } from "react-icons/fi";
 import { useRef } from "react";
 import { useEffect } from "react";
 import FormCardHeader from "../../enrolees/ComplaintForm/FormCardHeader";
+import { statusLabel } from "../../../utils/complaintStatus";
+import { ownStateId, portalPath } from "../../../utils/portal";
 
 const initialFilters = {
   status: "",
@@ -36,7 +38,7 @@ const initialFilters = {
 
 const StateDashboard = () => {
   const navigate = useNavigate();
-  const stateId = localStorage.getItem("stateId");
+  const stateId = ownStateId();
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [filters, setFilters] = useState(initialFilters);
   const filterButtonRef = useRef(null);
@@ -129,8 +131,8 @@ const StateDashboard = () => {
   }, [isFilterOpen]);
 
   const pieStatusColors = [
-    { status: "pending", color: "#FFCC99" },
-    { status: "active", color: "#4B95DD" },
+    { status: "not_assigned", color: "#FFCC99" },
+    { status: "pending", color: "#4B95DD" },
     { status: "closed", color: "#72F172" },
     { status: "escalated", color: "#E75C5C" },
     { status: "resolved", color: "#72F172" },
@@ -142,14 +144,14 @@ const StateDashboard = () => {
         return {
           ...s,
           color: colorObj ? colorObj.color : "#dddddd",
-          title: s.status,
+          title: statusLabel(s.status),
         };
       }),
     [complaintStats?.status],
   );
 
   const pieStatusData = {
-    labels: filteredPieStatus?.map((s) => s.status) || [],
+    labels: filteredPieStatus?.map((s) => statusLabel(s.status)) || [],
     datasets: [
       {
         data: filteredPieStatus?.map((s) => s.total) || [],
@@ -225,7 +227,7 @@ const StateDashboard = () => {
     })) || [];
 
   const handleViewComplaint = (row) => {
-    navigate(`/stateadmin/complaint/${row.complaint_no}`, {
+    navigate(portalPath(`/complaint/${row.id}`), {
       state: { complaint: row?.id },
     });
   };
@@ -504,7 +506,7 @@ const StateDashboard = () => {
               }}
             >
               <FormCardHeader
-                title="New Complaints"
+                title="Pending Complaints"
                 titleSx={{ fontSize: "18px", color: "#475467" }}
               />
               <Typography
@@ -529,7 +531,7 @@ const StateDashboard = () => {
                   textDecoration: "underline",
                   cursor: "pointer",
                 }}
-                onClick={() => navigate("/stateadmin/complaints")}
+                onClick={() => navigate(portalPath("/complaints"))}
               >
                 Respond to Complaints{" "}
                 <ArrowRightAltTwoToneIcon sx={{ color: "#071C42" }} />
@@ -543,7 +545,7 @@ const StateDashboard = () => {
               sx={{ display: "flex", justifyContent: "space-between", px: 2 }}
             >
               <FormCardHeader
-                title="New Complaints"
+                title="Pending Complaints"
                 titleSx={{ fontSize: "16px", color: "#1B5E20" }}
               />
               <Typography
@@ -558,7 +560,7 @@ const StateDashboard = () => {
                   textDecoration: "underline",
                   cursor: "pointer",
                 }}
-                onClick={() => navigate("/stateadmin/complaints")}
+                onClick={() => navigate(portalPath("/complaints"))}
               >
                 View Complaints{" "}
                 <ArrowRightAltTwoToneIcon sx={{ color: "#1B5E20" }} />
@@ -815,8 +817,8 @@ const StateDashboard = () => {
                         }}
                       >
                         <option value="">All Complaints</option>
+                        <option value="not_assigned">Not Assigned</option>
                         <option value="pending">Pending</option>
-                        <option value="active">Active</option>
                         <option value="closed">Closed</option>
                         <option value="escalated">Escalated</option>
                       </select>

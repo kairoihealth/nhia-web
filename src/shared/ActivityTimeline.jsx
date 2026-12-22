@@ -2,6 +2,7 @@ import { Box, Typography, Tooltip, IconButton } from "@mui/material";
 import PropTypes from "prop-types";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import FormCardHeader from "../views/enrolees/ComplaintForm/FormCardHeader";
+import { statusLabel } from "../utils/complaintStatus";
 
 const formatDate = (dateString) => {
   const options = {
@@ -52,7 +53,7 @@ const TimelineItem = ({ activity, isLast, complaint }) => {
       if (activity.notes) {
         title = activity.notes;
       } else {
-        title = `Status changed from ${activity.from_status} to ${activity.to_status}`;
+        title = `Status changed from ${statusLabel(activity.from_status)} to ${statusLabel(activity.to_status)}`;
       }
       actor = getActorName(activity.changed_by);
       break;

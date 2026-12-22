@@ -9,7 +9,8 @@ import AppProvider from "./contexts/AppProvider";
 import { ToastProvider } from "./contexts/ToastProvider"; // Ensure this import is correct
 import setupLocatorUI from "@locator/runtime";
 
-setupLocatorUI();
+// "Click to open the source" helper, for developers only.
+if (import.meta.env.DEV) setupLocatorUI();
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(

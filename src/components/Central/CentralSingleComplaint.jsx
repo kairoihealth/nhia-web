@@ -23,6 +23,8 @@ import { useState } from "react";
 import { useHandleError, useHandleSuccess } from "../../hooks/useToastHandler";
 import { PriorityChip, StatusChip } from "../../shared/StatusChips";
 import ActivityTimeline from "../../shared/ActivityTimeline";
+import { officerDisplay } from "../../utils/complaintStatus";
+import AssignOfficerCard from "../../shared/AssignOfficerCard";
 import ComplaintCaseManagement from "../../shared/ComplaintCaseManagement";
 
 const CentralSingleComplaintPage = () => {
@@ -55,8 +57,6 @@ const CentralSingleComplaintPage = () => {
     queryFn: () => getComplaintAssignmentHistory(id),
     enabled: !!id,
   });
-
-  console.log(statusHistory, assignmentHistory, "assignmentHistory");
 
   const buttonText =
     complaint?.status === "resolved"
@@ -360,63 +360,19 @@ const CentralSingleComplaintPage = () => {
             status={complaint?.status}
             priority={complaint?.priority}
             state={complaint?.state?.name}
-            assignedTo={complaint?.assigned_officer_code}
+            assignedTo={officerDisplay(complaint)}
+            assignedAt={complaint?.assigned_at}
             resolutionDate={complaint?.due_date}
           />
 
-          {/* <Card
-            sx={{
-              p: { xs: 2, lg: 2.5 },
-              mt: 3,
-              borderRadius: "12px",
-              boxShadow: "0px 1px 2px 0px #1018280F, 0px 1px 3px 0px #1018281A",
+          <AssignOfficerCard
+            complaint={complaint}
+            onAssigned={() => {
+              refetch();
+              refetchStatusHistory?.();
+              refetchAssignmentHistory?.();
             }}
-          >
-            <Typography
-              variant="h6"
-              sx={{ fontWeight: 600, mb: 1.5, fontSize: "14px" }}
-            >
-              Assign Complaint
-            </Typography>
-            <Divider sx={{ mb: 2.5 }} />
-            <TextField
-              select
-              fullWidth
-              label="Assigned Officer"
-              color="success"
-              value={assignedTo || complaint?.assigned_to || ""}
-              onChange={(e) => setAssignedTo(e.target.value)}
-              sx={{ mb: 2 }}
-            >
-              <MenuItem value="" disabled>
-                Select an officer
-              </MenuItem>
-              {officers?.results?.map((officer) => (
-                <MenuItem key={officer.id} value={officer.id}>
-                  {officer.officer_code} - FCT
-                </MenuItem>
-              ))}
-            </TextField>
-            <Button
-              fullWidth
-              variant="text"
-              onClick={handleAssignComplaint}
-              disabled={isAssigning}
-              sx={{
-                textTransform: "none",
-                color: "#1B5E20",
-                fontSize: "14px",
-                backgroundColor: "#E8F5E9",
-                "&:hover": { backgroundColor: "#C8E6C9", color: "#1B5E20" },
-              }}
-            >
-              {isAssigning ? (
-                <CircularProgress size={24} color="inherit" />
-              ) : (
-                "Assign"
-              )}
-            </Button>
-          </Card> */}
+          />
 
           <Card
             sx={{

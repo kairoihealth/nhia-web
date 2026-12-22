@@ -6,10 +6,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { getUsers } from "../../../services/central";
 import FormCardHeader from "../../enrolees/ComplaintForm/FormCardHeader";
+import { ownStateId } from "../../../utils/portal";
 
 const InvitationsByState = () => {
   const navigate = useNavigate();
-  const stateId = localStorage.getItem("stateId");
+  const stateId = ownStateId();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(100);
   const [searchTerm, setSearchTerm] = useState("");
@@ -73,7 +74,8 @@ const InvitationsByState = () => {
       ?.filter(
         (u) =>
           (u.role === "Provider" || u.role === "HMO") &&
-          (u?.state?.id === stateId ||
+          (!stateId || // zonal officers: the API already limits the list
+            u?.state?.id === stateId ||
             u?.hmo?.state?.id === stateId ||
             u?.provider?.state?.id === stateId),
       )
